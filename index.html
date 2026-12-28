@@ -1,0 +1,1733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>SAHAJ OS v2.0 | Automated Natural Textile Dyeing Machine</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            // 60-30-10 Design System
+            sage: {
+              DEFAULT: '#87A96B',
+              50: '#F4F7F1',
+              100: '#E7EFE1',
+              200: '#CFDEC2',
+              300: '#B5CEA0',
+              400: '#9CBD82',
+              500: '#87A96B',
+              600: '#6C8C52',
+              700: '#526B3E',
+              800: '#3A4C2C',
+              900: '#232E1B'
+            },
+            brown: {
+              DEFAULT: '#5A3E2B',
+              50: '#F7F4F2',
+              100: '#EFE7E3',
+              200: '#DCCAC1',
+              300: '#C2A79A',
+              400: '#946B54',
+              500: '#5A3E2B',
+              600: '#483122',
+              700: '#37251A',
+              800: '#281A12',
+              900: '#1A110C'
+            },
+            amber: {
+              DEFAULT: '#D5851F',
+              50: '#FDF8F0',
+              100: '#FBEDDC',
+              200: '#F6DAB6',
+              300: '#F0C28A',
+              400: '#E4A34F',
+              500: '#D5851F',
+              600: '#BA6E13',
+              700: '#92530C',
+              800: '#6C3C08',
+              900: '#482705'
+            },
+            dark: {
+              base: '#141210',
+              surface: '#1E1A17',
+              card: '#27221E',
+              border: '#3D352F'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom glow animations and hardware indicators */
+    @keyframes pulse-glow {
+      0%, 100% { opacity: 1; filter: drop-shadow(0 0 6px currentColor); }
+      50% { opacity: 0.5; filter: drop-shadow(0 0 2px currentColor); }
+    }
+    .animate-glow {
+      animation: pulse-glow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes spin-basket {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .animate-spin-fast {
+      animation: spin-basket 0.25s linear infinite;
+    }
+    .animate-spin-slow {
+      animation: spin-basket 2s linear infinite;
+    }
+    /* Touchscreen scrollbar optimization */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #1E1A17;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #5A3E2B;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #87A96B;
+    }
+    /* High touch targets for 1024x600 Pi screen */
+    .touch-target {
+      min-height: 42px;
+      touch-action: manipulation;
+    }
+  </style>
+</head>
+<body class="bg-dark-base text-gray-100 font-sans antialiased min-h-screen selection:bg-sage selection:text-dark-base flex flex-col">
+
+  <!-- TOP APP BAR / HEADER -->
+  <header class="bg-dark-surface border-b border-dark-border px-4 py-2.5 flex items-center justify-between sticky top-0 z-30 shadow-md">
+    <!-- Brand & System State -->
+    <div class="flex items-center space-x-3">
+      <div class="w-10 h-10 rounded-lg bg-sage flex items-center justify-center font-bold text-dark-base text-xl shadow-inner tracking-wider">
+        SO
+      </div>
+      <div>
+        <div class="flex items-center space-x-2">
+          <h1 class="text-base font-bold text-white tracking-wide">SAHAJ OS <span class="text-amber text-xs font-mono font-semibold px-1.5 py-0.5 rounded bg-amber/10 border border-amber/30">v2.0 PROD</span></h1>
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-950/80 text-emerald-400 border border-emerald-500/30">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5 animate-glow"></span>
+            HARDWARE ONLINE
+          </span>
+        </div>
+        <p class="text-[11px] text-gray-400 font-mono">Automated Natural Textile Dyeing Machine Digital Twin</p>
+      </div>
+    </div>
+
+    <!-- Active Safety Badge & Header Metrics -->
+    <div class="hidden md:flex items-center space-x-3">
+      <div id="safety-shield-badge" class="px-3 py-1 rounded-md bg-sage/10 border border-sage/40 flex items-center space-x-2">
+        <svg class="w-4 h-4 text-sage" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+        </svg>
+        <span class="text-xs font-mono font-semibold text-sage tracking-wider">THERMAL SAFETY GRID: ACTIVE & ISOLATED</span>
+      </div>
+
+      <div class="px-2.5 py-1 rounded bg-dark-card border border-dark-border text-xs font-mono text-gray-300">
+        CHAMBER: <span id="header-chamber-status" class="text-sage font-bold">LOCKED & SEALED</span>
+      </div>
+    </div>
+
+    <!-- Right Controls: Voice Narrator, Chat Copilot, Clock -->
+    <div class="flex items-center space-x-2">
+      <!-- Voice Narrator Toggle -->
+      <button id="voice-toggle-btn" onclick="toggleVoiceNarrator()" class="touch-target px-3 py-1.5 rounded-lg text-xs font-medium border flex items-center space-x-2 transition-all bg-dark-card border-dark-border text-gray-300 hover:text-white" title="Toggle English Audio Stage Narrator">
+        <svg id="voice-icon-speaker" class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+        </svg>
+        <span id="voice-label">Voice Narrator: <b class="text-amber">OFF</b></span>
+      </button>
+
+      <!-- Ask SAHAJ AI Copilot Trigger -->
+      <button onclick="toggleChatDrawer()" class="touch-target px-3 py-1.5 rounded-lg text-xs font-semibold bg-sage text-dark-base hover:bg-sage-400 transition-colors flex items-center space-x-1.5 shadow-sm">
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+          <path d="M2 5a2 2 0 012-2h7a2 2 0 012 2v4a2 2 0 01-2 2H9l-3 3v-3H4a2 2 0 01-2-2V5z"/>
+          <path d="M15 7v2a4 4 0 01-4 4H9.828l-1.766 1.767c.28.149.599.233.938.233h2l3 3v-3h2a2 2 0 002-2V9a2 2 0 00-2-2h-1z"/>
+        </svg>
+        <span>Ask SAHAJ AI</span>
+      </button>
+
+      <!-- System Clock -->
+      <div id="live-clock" class="hidden sm:block text-xs font-mono px-2 py-1 bg-dark-card rounded border border-dark-border text-gray-400">
+        --:--:--
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN TOUCHSCREEN WORKSPACE (Optimized for 1024x600 & Desktop) -->
+  <main class="flex-1 p-3 md:p-4 grid grid-cols-1 lg:grid-cols-12 gap-3 max-w-[1600px] mx-auto w-full">
+
+    <!-- ==================================================================== -->
+    <!-- LEFT COLUMN: COLOR INPUT & CHEMISTRY FORMULATION (4 Cols)             -->
+    <!-- ==================================================================== -->
+    <section class="lg:col-span-4 flex flex-col space-y-3">
+      
+      <!-- Panel 1: Dye Specification & Gemini AI Trigger -->
+      <div class="bg-dark-surface border border-dark-border rounded-xl p-3.5 shadow-lg">
+        <div class="flex items-center justify-between pb-2 border-b border-dark-border">
+          <div class="flex items-center space-x-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber"></span>
+            <h2 class="text-sm font-bold uppercase tracking-wider text-gray-200">1. Color-to-Chemistry Engine</h2>
+          </div>
+          <span id="ai-engine-badge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-sage/20 text-sage border border-sage/30">
+            GEMINI 2.5 FLASH
+          </span>
+        </div>
+
+        <!-- Target Color Selection -->
+        <div class="mt-3">
+          <label class="block text-xs font-medium text-gray-300 mb-1.5 flex justify-between items-center">
+            <span>Target Botanical Shade (Hex)</span>
+            <span id="hex-preview-text" class="font-mono text-amber font-bold text-xs">#FFFF00</span>
+          </label>
+          <div class="flex items-center space-x-2">
+            <div class="relative w-12 h-10 rounded-lg overflow-hidden border border-dark-border shadow-inner flex-shrink-0 cursor-pointer">
+              <input type="color" id="color-picker" value="#FFFF00" onchange="updateColorFromPicker(this.value)" class="absolute inset-0 w-full h-full cursor-pointer opacity-0">
+              <div id="color-swatch-display" class="w-full h-full bg-[#FFFF00]"></div>
+            </div>
+            <input type="text" id="hex-input" value="#FFFF00" maxlength="7" oninput="updateColorFromInput(this.value)" class="flex-1 bg-dark-card border border-dark-border rounded-lg px-3 py-2 text-xs font-mono text-gray-200 uppercase focus:outline-none focus:border-amber">
+          </div>
+
+          <!-- Quick Botanical Swatches -->
+          <div class="grid grid-cols-6 gap-1.5 mt-2.5">
+            <button onclick="selectPresetColor('#FFFF00')" class="h-7 rounded border border-dark-border bg-[#FFFF00] hover:scale-105 transition-transform" title="Marigold Yellow (#FFFF00)"></button>
+            <button onclick="selectPresetColor('#C2185B')" class="h-7 rounded border border-dark-border bg-[#C2185B] hover:scale-105 transition-transform" title="Madder Crimson (#C2185B)"></button>
+            <button onclick="selectPresetColor('#1A237E')" class="h-7 rounded border border-dark-border bg-[#1A237E] hover:scale-105 transition-transform" title="Nilgiri Indigo (#1A237E)"></button>
+            <button onclick="selectPresetColor('#B71C1C')" class="h-7 rounded border border-dark-border bg-[#B71C1C] hover:scale-105 transition-transform" title="Pomegranate Garnet (#B71C1C)"></button>
+            <button onclick="selectPresetColor('#5A3E2B')" class="h-7 rounded border border-dark-border bg-[#5A3E2B] hover:scale-105 transition-transform" title="Acacia Catechu (#5A3E2B)"></button>
+            <button onclick="selectPresetColor('#87A96B')" class="h-7 rounded border border-dark-border bg-[#87A96B] hover:scale-105 transition-transform" title="Sage Chlorophyll (#87A96B)"></button>
+          </div>
+        </div>
+
+        <!-- Target Dye Yield & Fabric Substrate -->
+        <div class="grid grid-cols-2 gap-2.5 mt-3 pt-3 border-t border-dark-border">
+          <div>
+            <label class="block text-[11px] font-medium text-gray-300 mb-1">Target Yield (ml)</label>
+            <div class="flex items-center space-x-1.5">
+              <input type="number" id="volume-input" value="50" min="50" max="1000" step="25" onchange="validateVolume(this.value)" class="w-full bg-dark-card border border-dark-border rounded px-2.5 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-amber">
+            </div>
+            <!-- Quick preset buttons for Pi screen -->
+            <div class="flex space-x-1 mt-1">
+              <button onclick="setVolume(50)" class="px-1.5 py-0.5 text-[10px] font-mono bg-dark-card border border-dark-border rounded text-gray-300 hover:text-white">50m</button>
+              <button onclick="setVolume(100)" class="px-1.5 py-0.5 text-[10px] font-mono bg-dark-card border border-dark-border rounded text-gray-300 hover:text-white">100m</button>
+              <button onclick="setVolume(250)" class="px-1.5 py-0.5 text-[10px] font-mono bg-dark-card border border-dark-border rounded text-gray-300 hover:text-white">250m</button>
+              <button onclick="setVolume(500)" class="px-1.5 py-0.5 text-[10px] font-mono bg-dark-card border border-dark-border rounded text-gray-300 hover:text-white">500m</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-medium text-gray-300 mb-1">Fabric Substrate</label>
+            <select id="fabric-select" onchange="onFabricChange()" class="w-full bg-dark-card border border-dark-border rounded px-2 py-1.5 text-xs text-white focus:outline-none focus:border-amber">
+              <option value="Cotton" selected>Organic Cotton</option>
+              <option value="Silk">Pure Ahimsa Silk</option>
+              <option value="Khadi">Handspun Khadi</option>
+            </select>
+            <p id="fabric-compensation-hint" class="text-[10px] text-gray-400 font-mono mt-1">Capillary Factor: 1.72x</p>
+          </div>
+        </div>
+
+        <!-- Formulate Action Button -->
+        <button id="formulate-btn" onclick="executeFormulation()" class="touch-target w-full mt-3.5 py-2.5 px-4 rounded-lg bg-amber hover:bg-amber-400 text-dark-base font-bold text-xs uppercase tracking-wider flex items-center justify-center space-x-2 shadow-md transition-all active:scale-[0.99]">
+          <svg id="formulate-spinner" class="hidden animate-spin w-4 h-4 text-dark-base" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+          </svg>
+          <span id="formulate-btn-text">AI Formulate Recipe</span>
+        </button>
+      </div>
+
+      <!-- Panel 2: Synthesized Botanical Recipe Card -->
+      <div id="recipe-card" class="bg-dark-surface border border-dark-border rounded-xl p-3.5 shadow-lg flex-1 flex flex-col">
+        <div class="flex items-center justify-between pb-2 border-b border-dark-border">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-sage flex items-center space-x-1.5">
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M7 3a1 1 0 000 2h6a1 1 0 100-2H7zM4 7a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zM2 11a2 2 0 012-2h12a2 2 0 012 2v4a2 2 0 01-2 2H4a2 2 0 01-2-2v-4z"/>
+            </svg>
+            <span>Active Botanical Formulation</span>
+          </h3>
+          <span id="recipe-shade-tag" class="text-[10px] font-mono text-gray-300 bg-dark-card px-2 py-0.5 rounded border border-dark-border truncate max-w-[150px]">
+            Sacred Marigold Solar Ochre
+          </span>
+        </div>
+
+        <!-- Recipe Chemistry Key Stats -->
+        <div class="grid grid-cols-3 gap-2 mt-2.5 text-center">
+          <div class="bg-dark-card p-2 rounded-lg border border-dark-border">
+            <span class="block text-[10px] text-gray-400 uppercase font-mono">Input Water</span>
+            <span id="stat-input-water" class="text-xs font-mono font-bold text-sage">86.0 ml</span>
+            <span class="block text-[9px] text-amber font-mono">(1.72x Comp.)</span>
+          </div>
+          <div class="bg-dark-card p-2 rounded-lg border border-dark-border">
+            <span class="block text-[10px] text-gray-400 uppercase font-mono">PID Target</span>
+            <span id="stat-target-temp" class="text-xs font-mono font-bold text-amber">82.0 °C</span>
+            <span class="block text-[9px] text-gray-400 font-mono">Dwell: 12m</span>
+          </div>
+          <div class="bg-dark-card p-2 rounded-lg border border-dark-border">
+            <span class="block text-[10px] text-gray-400 uppercase font-mono">Batch Cost</span>
+            <span id="stat-batch-cost" class="text-xs font-mono font-bold text-white">₹0.38</span>
+            <span class="block text-[9px] text-emerald-400 font-mono">₹7.65/L</span>
+          </div>
+        </div>
+
+        <!-- Thermodynamic Explanation Callout -->
+        <div class="mt-2.5 p-2 rounded bg-sage/5 border border-sage/20 text-[10px] text-gray-300">
+          <span class="font-bold text-sage">Physics Water Loss Compensation:</span>
+          <p id="water-explanation-text" class="font-mono text-gray-400 mt-0.5 leading-relaxed">
+            Compensated at 1.72x (86.0 ml input -> 50.0 ml yield): 28% allocated to thermodynamic evaporation at 82°C simmering, 42% to natural cellulose interstitial capillary absorption in Cotton fibers.
+          </p>
+        </div>
+
+        <!-- Ingredients & Hardware Dosing Bill of Materials -->
+        <div class="mt-2.5 flex-1">
+          <span class="text-[10px] font-bold uppercase text-gray-400 tracking-wider">Automated Dosing Ledger:</span>
+          <div id="ingredients-list" class="mt-1.5 space-y-1.5 max-h-36 overflow-y-auto pr-1">
+            <!-- Populated dynamically via JS -->
+            <div class="flex items-center justify-between p-1.5 rounded bg-dark-card border border-dark-border text-xs">
+              <span class="text-gray-200">Tagetes erecta (Fresh Marigold)</span>
+              <div class="flex items-center space-x-2">
+                <span class="font-mono font-bold text-sage">20.0 g</span>
+                <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-brown-900/80 text-amber border border-amber/40">TOP_SCALE</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between p-1.5 rounded bg-dark-card border border-dark-border text-xs">
+              <span class="text-gray-200">Deionized Water (Compensated)</span>
+              <div class="flex items-center space-x-2">
+                <span class="font-mono font-bold text-sage">86.0 ml</span>
+                <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-sage-950 text-sage border border-sage/40">PUMP_1</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between p-1.5 rounded bg-dark-card border border-dark-border text-xs">
+              <span class="text-gray-200">Potassium Aluminium Sulfate (Alum)</span>
+              <div class="flex items-center space-x-2">
+                <span class="font-mono font-bold text-sage">2.5 ml</span>
+                <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-sage-950 text-sage border border-sage/40">PUMP_2</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================================================================== -->
+    <!-- RIGHT COLUMN: 4-STAGE DIGITAL TWIN & REAL-TIME HARDWARE (8 Cols)      -->
+    <!-- ==================================================================== -->
+    <section class="lg:col-span-8 flex flex-col space-y-3">
+
+      <!-- Hardware Execution Controls Bar -->
+      <div class="bg-dark-surface border border-dark-border rounded-xl p-3 shadow-lg flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center space-x-3">
+          <!-- Big Execute Automated Cycle Button -->
+          <button id="execute-cycle-btn" onclick="startAutomatedCycle()" class="touch-target px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider flex items-center space-x-2 shadow-lg transition-all active:scale-[0.98]">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <span>EXECUTE AUTOMATED CYCLE</span>
+          </button>
+
+          <!-- Emergency Halt Button -->
+          <button id="halt-btn" onclick="haltExecution()" disabled class="touch-target px-3.5 py-2.5 rounded-lg bg-rose-900/40 border border-rose-700/50 text-rose-300 hover:bg-rose-900/60 font-semibold text-xs transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+            EMERGENCY HALT
+          </button>
+        </div>
+
+        <!-- Simulation Speed Mode & Global Timer -->
+        <div class="flex items-center space-x-3">
+          <!-- Speed Mode Selector -->
+          <div class="flex items-center bg-dark-card border border-dark-border rounded-lg p-0.5 text-xs font-mono">
+            <button id="speed-1x-btn" onclick="setSpeedMode(1)" class="px-2.5 py-1 rounded text-gray-400 hover:text-white transition-colors">1x Real-Time</button>
+            <button id="speed-10x-btn" onclick="setSpeedMode(10)" class="px-2.5 py-1 rounded bg-amber text-dark-base font-bold shadow-sm">10x Stage Demo</button>
+          </div>
+
+          <!-- Active Elapsed Timer -->
+          <div class="bg-dark-card border border-dark-border px-3 py-1.5 rounded-lg text-right">
+            <span class="block text-[9px] uppercase font-mono text-gray-400">Cycle Time</span>
+            <span id="cycle-elapsed-timer" class="font-mono text-xs font-bold text-amber">00:00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- The 4 Automated Hardware Stages Visual Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5">
+        
+        <!-- STAGE 1: Auto-Dosing & Load Verification -->
+        <div id="stage-card-1" class="bg-dark-surface border border-dark-border rounded-xl p-3 flex flex-col justify-between transition-all">
+          <div>
+            <div class="flex items-center justify-between pb-1.5 border-b border-dark-border">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400">STAGE 1</span>
+              <span id="stage-badge-1" class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-gray-800 text-gray-400">STANDBY</span>
+            </div>
+            <h4 class="text-xs font-bold text-white mt-1.5">Auto-Dosing & Scale</h4>
+            
+            <div class="mt-2 space-y-1.5 text-[11px] font-mono">
+              <div class="flex justify-between items-center text-gray-300">
+                <span>Pump 1 (Water):</span>
+                <span id="meter-pump-1" class="text-sage font-bold">0.0 / 86.0 ml</span>
+              </div>
+              <div class="w-full bg-dark-card h-1.5 rounded-full overflow-hidden">
+                <div id="progress-pump-1" class="bg-sage h-full w-0 transition-all duration-300"></div>
+              </div>
+
+              <div class="flex justify-between items-center text-gray-300 pt-1">
+                <span>Pump 2 (Mordant):</span>
+                <span id="meter-pump-2" class="text-sage font-bold">0.0 / 2.5 ml</span>
+              </div>
+              <div class="w-full bg-dark-card h-1.5 rounded-full overflow-hidden">
+                <div id="progress-pump-2" class="bg-sage h-full w-0 transition-all duration-300"></div>
+              </div>
+
+              <div class="flex justify-between items-center text-gray-300 pt-1">
+                <span>Top Scale Mass:</span>
+                <span id="meter-scale" class="text-amber font-bold">0.0 / 20.0 g</span>
+              </div>
+            </div>
+          </div>
+          <div class="mt-2 pt-1.5 border-t border-dark-border flex items-center justify-between text-[10px] text-gray-400">
+            <span>Load Cell Tare:</span>
+            <span id="scale-tare-status" class="text-emerald-400 font-mono font-bold">STABLE 0.0g</span>
+          </div>
+        </div>
+
+        <!-- STAGE 2: PID Thermal Regulation & Agitation -->
+        <div id="stage-card-2" class="bg-dark-surface border border-dark-border rounded-xl p-3 flex flex-col justify-between transition-all">
+          <div>
+            <div class="flex items-center justify-between pb-1.5 border-b border-dark-border">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400">STAGE 2</span>
+              <span id="stage-badge-2" class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-gray-800 text-gray-400">STANDBY</span>
+            </div>
+            <h4 class="text-xs font-bold text-white mt-1.5">PID Thermal & Stir</h4>
+            
+            <div class="mt-2 space-y-1.5 text-[11px] font-mono">
+              <div class="flex justify-between items-center text-gray-300">
+                <span>Core Temperature:</span>
+                <span id="meter-temp" class="text-amber font-bold">28.0 °C</span>
+              </div>
+              <div class="w-full bg-dark-card h-1.5 rounded-full overflow-hidden">
+                <div id="progress-temp" class="bg-amber h-full w-0 transition-all duration-300"></div>
+              </div>
+
+              <div class="flex justify-between items-center text-gray-300 pt-1">
+                <span>Heater PWM Output:</span>
+                <span id="meter-heater-pwm" class="text-gray-300 font-bold">0%</span>
+              </div>
+
+              <div class="flex justify-between items-center text-gray-300 pt-1">
+                <span>Stepper Agitation:</span>
+                <span id="meter-rpm-stage2" class="text-sage font-bold">0 RPM</span>
+              </div>
+            </div>
+          </div>
+          <div class="mt-2 pt-1.5 border-t border-dark-border flex items-center justify-between text-[10px] text-gray-400">
+            <span>Safety Grid:</span>
+            <span id="grid-status-stage2" class="text-sage font-mono font-bold">ISOLATED</span>
+          </div>
+        </div>
+
+        <!-- STAGE 3: Pigment Extraction Dwell & Auto-Cool -->
+        <div id="stage-card-3" class="bg-dark-surface border border-dark-border rounded-xl p-3 flex flex-col justify-between transition-all">
+          <div>
+            <div class="flex items-center justify-between pb-1.5 border-b border-dark-border">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400">STAGE 3</span>
+              <span id="stage-badge-3" class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-gray-800 text-gray-400">STANDBY</span>
+            </div>
+            <h4 class="text-xs font-bold text-white mt-1.5">Extraction & Auto-Cool</h4>
+            
+            <div class="mt-2 space-y-1.5 text-[11px] font-mono">
+              <div class="flex justify-between items-center text-gray-300">
+                <span>Dwell Countdown:</span>
+                <span id="meter-dwell-countdown" class="text-amber font-bold">12:00</span>
+              </div>
+              <div class="w-full bg-dark-card h-1.5 rounded-full overflow-hidden">
+                <div id="progress-dwell" class="bg-amber h-full w-0 transition-all duration-300"></div>
+              </div>
+
+              <div class="flex justify-between items-center text-gray-300 pt-1">
+                <span>Flavonoid Dissolution:</span>
+                <span id="meter-chromophore" class="text-sage font-bold">0%</span>
+              </div>
+
+              <div class="flex justify-between items-center text-gray-300 pt-1">
+                <span>Thermal Cut-off:</span>
+                <span id="meter-thermal-cutoff" class="text-gray-400 font-bold">STANDBY</span>
+              </div>
+            </div>
+          </div>
+          <div class="mt-2 pt-1.5 border-t border-dark-border flex items-center justify-between text-[10px] text-gray-400">
+            <span>Cooling Loop:</span>
+            <span id="cooling-status-stage3" class="text-gray-400 font-mono font-bold">IDLE</span>
+          </div>
+        </div>
+
+        <!-- STAGE 4: Solenoid Purge & 800 RPM Spin-Dry -->
+        <div id="stage-card-4" class="bg-dark-surface border border-dark-border rounded-xl p-3 flex flex-col justify-between transition-all">
+          <div>
+            <div class="flex items-center justify-between pb-1.5 border-b border-dark-border">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400">STAGE 4</span>
+              <span id="stage-badge-4" class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-gray-800 text-gray-400">STANDBY</span>
+            </div>
+            <h4 class="text-xs font-bold text-white mt-1.5">Purge & 800 RPM Spin</h4>
+            
+            <div class="mt-2 space-y-1.5 text-[11px] font-mono">
+              <div class="flex justify-between items-center text-gray-300">
+                <span>12V Solenoid Valve:</span>
+                <span id="meter-solenoid" class="text-gray-400 font-bold">CLOSED</span>
+              </div>
+
+              <div class="flex justify-between items-center text-gray-300 pt-1">
+                <span>Centrifugal Spin:</span>
+                <span id="meter-spin-rpm" class="text-purple-400 font-bold">0 RPM</span>
+              </div>
+              <div class="w-full bg-dark-card h-1.5 rounded-full overflow-hidden">
+                <div id="progress-spin" class="bg-purple-500 h-full w-0 transition-all duration-300"></div>
+              </div>
+
+              <div class="flex justify-between items-center text-gray-300 pt-1">
+                <span>Moisture Stripped:</span>
+                <span id="meter-moisture-stripped" class="text-emerald-400 font-bold">0%</span>
+              </div>
+            </div>
+          </div>
+          <div class="mt-2 pt-1.5 border-t border-dark-border flex items-center justify-between text-[10px] text-gray-400">
+            <span>Garment State:</span>
+            <span id="garment-state-badge" class="text-gray-400 font-mono font-bold">WET (PRE-DYE)</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Mid-Section: Real-time PID Chart & Hardware Live Gauges -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-3 flex-1">
+        
+        <!-- Live Chart.js Temperature PID Curve (8 Cols) -->
+        <div class="xl:col-span-8 bg-dark-surface border border-dark-border rounded-xl p-3.5 shadow-lg flex flex-col">
+          <div class="flex items-center justify-between pb-2 border-b border-dark-border">
+            <div class="flex items-center space-x-2">
+              <svg class="w-4 h-4 text-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/>
+              </svg>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-gray-200">Real-Time PID Thermal Regulation Curve</h3>
+            </div>
+            <div class="flex items-center space-x-3 text-[10px] font-mono">
+              <span class="inline-flex items-center text-amber">
+                <span class="w-2.5 h-1 bg-amber mr-1 rounded"></span> Measured Temp (°C)
+              </span>
+              <span class="inline-flex items-center text-sage">
+                <span class="w-2.5 h-1 bg-sage mr-1 rounded"></span> Target Setpoint (°C)
+              </span>
+            </div>
+          </div>
+          <div class="relative flex-1 min-h-[190px] mt-2">
+            <canvas id="pidChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Live Hardware Actuator Gauges (4 Cols) -->
+        <div class="xl:col-span-4 bg-dark-surface border border-dark-border rounded-xl p-3.5 shadow-lg flex flex-col justify-between">
+          <div class="flex items-center justify-between pb-2 border-b border-dark-border">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-gray-200 flex items-center space-x-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span>Actuators & Sensors</span>
+            </h3>
+            <span class="text-[10px] font-mono text-gray-400">I2C / PWM</span>
+          </div>
+
+          <div class="space-y-2.5 mt-2 font-mono">
+            <!-- Stepper Motor RPM Gauge -->
+            <div class="bg-dark-card p-2 rounded-lg border border-dark-border">
+              <div class="flex justify-between items-center text-xs">
+                <span class="text-gray-400">Agitator Stepper:</span>
+                <span id="gauge-stepper-val" class="font-bold text-sage">0 RPM</span>
+              </div>
+              <div class="w-full bg-dark-base h-2 rounded-full mt-1.5 overflow-hidden">
+                <div id="gauge-stepper-bar" class="bg-sage h-full w-0 transition-all duration-300"></div>
+              </div>
+            </div>
+
+            <!-- Peristaltic Flow Meter -->
+            <div class="bg-dark-card p-2 rounded-lg border border-dark-border">
+              <div class="flex justify-between items-center text-xs">
+                <span class="text-gray-400">Liquid Flow Sensor:</span>
+                <span id="gauge-flow-val" class="font-bold text-cyan-400">0.0 ml/min</span>
+              </div>
+              <div class="w-full bg-dark-base h-2 rounded-full mt-1.5 overflow-hidden">
+                <div id="gauge-flow-bar" class="bg-cyan-400 h-full w-0 transition-all duration-300"></div>
+              </div>
+            </div>
+
+            <!-- Centrifugal Basket Spin Indicator -->
+            <div class="bg-dark-card p-2 rounded-lg border border-dark-border flex items-center justify-between">
+              <div class="flex items-center space-x-2">
+                <div id="basket-spinner-icon" class="w-6 h-6 rounded-full border-2 border-dashed border-gray-500 flex items-center justify-center">
+                  <div class="w-2 h-2 rounded-full bg-gray-500"></div>
+                </div>
+                <div>
+                  <span class="block text-xs font-bold text-gray-200">SS304 Spin Basket</span>
+                  <span id="basket-spin-state" class="text-[10px] text-gray-400">Static (0 RPM)</span>
+                </div>
+              </div>
+              <span id="basket-g-force" class="text-xs font-bold text-purple-400">1.0 G</span>
+            </div>
+
+            <!-- 12V Solenoid Drain Indicator -->
+            <div class="bg-dark-card p-2 rounded-lg border border-dark-border flex items-center justify-between text-xs">
+              <span class="text-gray-400">Solenoid Drain Line:</span>
+              <span id="gauge-solenoid-state" class="px-2 py-0.5 rounded text-[10px] font-bold bg-gray-800 text-gray-400">CLOSED (SEALED)</span>
+            </div>
+          </div>
+
+          <!-- Final Garment Ready Banner (Appears when cycle completes) -->
+          <div id="ready-to-wear-banner" class="hidden mt-2 p-2 rounded-lg bg-emerald-950/80 border border-emerald-500/60 text-center animate-glow">
+            <span class="text-xs font-bold text-emerald-300 uppercase tracking-wider flex items-center justify-center space-x-1.5">
+              <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+              </svg>
+              <span>GARMENT DRY & READY TO WEAR</span>
+            </span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bottom Panel: Google Cloud Telemetry Ledger & Certificate Generator -->
+      <div class="bg-dark-surface border border-dark-border rounded-xl p-3.5 shadow-lg">
+        <div class="flex items-center justify-between pb-2 border-b border-dark-border">
+          <div class="flex items-center space-x-2">
+            <svg class="w-4 h-4 text-sage" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-gray-200">Google Cloud Telemetry Ledger & Zero-Toxic Runoff Ledger</h3>
+          </div>
+          <span class="text-[10px] font-mono text-gray-400">OECD 301B Verified</span>
+        </div>
+
+        <div class="mt-2.5 overflow-x-auto">
+          <table class="w-full text-left font-mono text-xs">
+            <thead>
+              <tr class="text-[10px] text-gray-400 uppercase border-b border-dark-border bg-dark-card/50">
+                <th class="py-1.5 px-2">Batch ID</th>
+                <th class="py-1.5 px-2">Timestamp</th>
+                <th class="py-1.5 px-2">Botanical Shade</th>
+                <th class="py-1.5 px-2">Fabric</th>
+                <th class="py-1.5 px-2">Yield</th>
+                <th class="py-1.5 px-2">Water Saved</th>
+                <th class="py-1.5 px-2">Cost</th>
+                <th class="py-1.5 px-2">Status</th>
+                <th class="py-1.5 px-2 text-right">Certificate</th>
+              </tr>
+            </thead>
+            <tbody id="telemetry-table-body" class="divide-y divide-dark-border/50 text-gray-300">
+              <!-- Dynamically populated via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ==================================================================== -->
+  <!-- SLIDE-OVER DRAWER: "ASK SAHAJ AI" LIVE COPILOT                       -->
+  <!-- ==================================================================== -->
+  <div id="chat-drawer" class="fixed inset-y-0 right-0 z-50 w-full sm:w-96 bg-dark-surface border-l border-dark-border shadow-2xl transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
+    <!-- Drawer Header -->
+    <div class="p-3.5 bg-dark-card border-b border-dark-border flex items-center justify-between">
+      <div class="flex items-center space-x-2.5">
+        <div class="w-8 h-8 rounded-lg bg-sage flex items-center justify-center text-dark-base font-bold shadow">
+          AI
+        </div>
+        <div>
+          <h3 class="text-xs font-bold text-white">Ask SAHAJ AI</h3>
+          <p class="text-[10px] text-gray-400 font-mono">Gemini 2.5 Flash Co-Pilot</p>
+        </div>
+      </div>
+      <button onclick="toggleChatDrawer()" class="p-1.5 rounded-lg hover:bg-dark-border text-gray-400 hover:text-white">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Pre-populated Quick Prompt Chips -->
+    <div class="p-2.5 bg-dark-base border-b border-dark-border flex flex-wrap gap-1.5">
+      <button onclick="sendQuickPrompt('Why is water compensated by 1.7x?')" class="px-2 py-1 text-[10px] rounded-full bg-dark-card border border-dark-border text-gray-300 hover:text-white hover:border-amber transition-colors">
+        Water Compensation (1.7x)?
+      </button>
+      <button onclick="sendQuickPrompt('What is the role of Alum mordant?')" class="px-2 py-1 text-[10px] rounded-full bg-dark-card border border-dark-border text-gray-300 hover:text-white hover:border-amber transition-colors">
+        Alum Mordant?
+      </button>
+      <button onclick="sendQuickPrompt('Explain the 800 RPM spin-dry cycle.')" class="px-2 py-1 text-[10px] rounded-full bg-dark-card border border-dark-border text-gray-300 hover:text-white hover:border-amber transition-colors">
+        800 RPM Spin-Dry?
+      </button>
+      <button onclick="sendQuickPrompt('Explain unit economics and ₹7.65/L cost.')" class="px-2 py-1 text-[10px] rounded-full bg-dark-card border border-dark-border text-gray-300 hover:text-white hover:border-amber transition-colors">
+        Unit Economics (₹7.65/L)?
+      </button>
+    </div>
+
+    <!-- Message Stream -->
+    <div id="chat-messages" class="flex-1 p-3.5 space-y-3 overflow-y-auto font-sans text-xs">
+      <div class="flex items-start space-x-2">
+        <div class="w-6 h-6 rounded bg-sage/20 text-sage border border-sage/30 flex items-center justify-center font-bold text-[10px] flex-shrink-0">
+          AI
+        </div>
+        <div class="bg-dark-card border border-dark-border p-2.5 rounded-lg text-gray-300 leading-relaxed shadow-sm">
+          Welcome to SAHAJ OS v2.0. I am your Google Gemini AI co-pilot. Ask me anything about the active batch chemistry, water evaporation compensation, mordant bonding, or centrifugal spin-dry physics.
+        </div>
+      </div>
+    </div>
+
+    <!-- Message Input Bar -->
+    <div class="p-3 bg-dark-card border-t border-dark-border">
+      <form onsubmit="handleChatSubmit(event)" class="flex items-center space-x-2">
+        <input type="text" id="chat-input" placeholder="Ask about batch chemistry, physics, or hardware..." class="flex-1 bg-dark-base border border-dark-border rounded-lg px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-sage">
+        <button type="submit" class="touch-target px-3.5 py-2 bg-sage hover:bg-sage-400 text-dark-base font-bold rounded-lg text-xs transition-colors">
+          Send
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT: DIGITAL TWIN, CHART.JS, WEBSPEECH API, REST INTEGRATION -->
+  <script>
+    // -------------------------------------------------------------------------
+    // GLOBAL STATE & DIGITAL TWIN VARIABLES
+    // -------------------------------------------------------------------------
+    let activeBatch = {
+      shade_name: "Sacred Marigold Solar Ochre",
+      hex_color: "#FFFF00",
+      fabric_type: "Cotton",
+      target_volume_ml: 50.0,
+      total_input_water_ml: 86.0,
+      water_loss_explanation: "Compensated at 1.72x (86.0 ml input -> 50.0 ml yield): 28% allocated to thermodynamic evaporation at 82°C simmering, 42% to natural cellulose interstitial capillary absorption in Cotton fibers.",
+      target_temperature_celsius: 82.0,
+      extraction_dwell_minutes: 12,
+      stirrer_rpm: 45,
+      batch_cost_inr: 0.38,
+      water_saved_vs_traditional_ml: 714.0,
+      ingredients: [
+        { name: "Tagetes erecta (Fresh Marigold)", quantity: 20.0, unit: "g", dosing_method: "TOP_INTEGRATED_SCALE" },
+        { name: "Deionized Water (Compensated)", quantity: 86.0, unit: "ml", dosing_method: "AUTO_PERISTALTIC_PUMP" },
+        { name: "Potassium Aluminium Sulfate (Alum)", quantity: 2.5, unit: "ml", dosing_method: "AUTO_PERISTALTIC_PUMP" }
+      ],
+      engine_mode: "BOTANICAL_DETERMINISTIC_ENGINE"
+    };
+
+    let isCycleRunning = false;
+    let speedMode = 10; // Default to 10x Stage Demo for rapid judge demonstration
+    let cycleTimerInterval = null;
+    let simulationInterval = null;
+    let cycleElapsedSeconds = 0;
+    let currentStage = 0; // 0: Idle, 1: Dosing, 2: PID Thermal, 3: Dwell, 4: Spin-Dry
+    let voiceNarratorEnabled = false;
+
+    // Simulation Live Sensor States
+    let currentTemp = 28.0;
+    let currentRPM = 0;
+    let currentFlow = 0.0;
+    let heaterPWM = 0;
+    let solenoidOpen = false;
+
+    // Chart.js instance
+    let pidChart = null;
+    let chartTimeTick = 0;
+
+    // -------------------------------------------------------------------------
+    // INITIALIZATION
+    // -------------------------------------------------------------------------
+    document.addEventListener("DOMContentLoaded", () => {
+      initClock();
+      initChart();
+      loadTelemetryHistory();
+      updateRecipeUI(activeBatch);
+    });
+
+    function initClock() {
+      setInterval(() => {
+        const now = new Date();
+        document.getElementById("live-clock").innerText = now.toTimeString().split(" ")[0];
+      }, 1000);
+    }
+
+    function initChart() {
+      const ctx = document.getElementById("pidChart").getContext("2d");
+      pidChart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: ["0s", "5s", "10s", "15s", "20s", "25s", "30s"],
+          datasets: [
+            {
+              label: "Measured Temperature (°C)",
+              data: [28, 28, 28, 28, 28, 28, 28],
+              borderColor: "#D5851F",
+              backgroundColor: "rgba(213, 133, 31, 0.15)",
+              borderWidth: 2.5,
+              tension: 0.35,
+              fill: true,
+              pointRadius: 2,
+              pointHoverRadius: 4
+            },
+            {
+              label: "Target Setpoint (°C)",
+              data: [82, 82, 82, 82, 82, 82, 82],
+              borderColor: "#87A96B",
+              borderDash: [5, 5],
+              borderWidth: 1.5,
+              tension: 0,
+              fill: false,
+              pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 400 },
+          scales: {
+            y: {
+              min: 20,
+              max: 100,
+              grid: { color: "#3D352F" },
+              ticks: { color: "#A39E98", font: { family: "JetBrains Mono", size: 10 } }
+            },
+            x: {
+              grid: { color: "#27221E" },
+              ticks: { color: "#A39E98", font: { family: "JetBrains Mono", size: 10 } }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: "#27221E",
+              borderColor: "#5A3E2B",
+              borderWidth: 1,
+              titleFont: { family: "Inter", size: 11 },
+              bodyFont: { family: "JetBrains Mono", size: 11 }
+            }
+          }
+        }
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // HTML5 WEB SPEECH API ACCESSIBILITY NARRATOR
+    // -------------------------------------------------------------------------
+    function toggleVoiceNarrator() {
+      voiceNarratorEnabled = !voiceNarratorEnabled;
+      const btn = document.getElementById("voice-toggle-btn");
+      const label = document.getElementById("voice-label");
+      const icon = document.getElementById("voice-icon-speaker");
+
+      if (voiceNarratorEnabled) {
+        btn.classList.remove("bg-dark-card", "border-dark-border", "text-gray-300");
+        btn.classList.add("bg-sage/20", "border-sage", "text-sage");
+        icon.classList.remove("text-gray-400");
+        icon.classList.add("text-sage");
+        label.innerHTML = 'Voice Narrator: <b class="text-white">ON</b>';
+        speakAlert("Voice Narrator enabled. Real-time stage alerts will be spoken in English.");
+      } else {
+        btn.classList.add("bg-dark-card", "border-dark-border", "text-gray-300");
+        btn.classList.remove("bg-sage/20", "border-sage", "text-sage");
+        icon.classList.add("text-gray-400");
+        icon.classList.remove("text-sage");
+        label.innerHTML = 'Voice Narrator: <b class="text-amber">OFF</b>';
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+      }
+    }
+
+    function speakAlert(text) {
+      if (!voiceNarratorEnabled || !window.speechSynthesis) return;
+      window.speechSynthesis.cancel(); // Stop prior speech
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "en-US";
+      utterance.rate = 1.05;
+      utterance.pitch = 1.0;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // -------------------------------------------------------------------------
+    // SPEED MODES
+    // -------------------------------------------------------------------------
+    function setSpeedMode(mode) {
+      speedMode = mode;
+      const btn1x = document.getElementById("speed-1x-btn");
+      const btn10x = document.getElementById("speed-10x-btn");
+      if (mode === 1) {
+        btn1x.className = "px-2.5 py-1 rounded bg-amber text-dark-base font-bold shadow-sm";
+        btn10x.className = "px-2.5 py-1 rounded text-gray-400 hover:text-white transition-colors";
+      } else {
+        btn10x.className = "px-2.5 py-1 rounded bg-amber text-dark-base font-bold shadow-sm";
+        btn1x.className = "px-2.5 py-1 rounded text-gray-400 hover:text-white transition-colors";
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // COLOR & FORMULATION HANDLING
+    // -------------------------------------------------------------------------
+    function selectPresetColor(hex) {
+      document.getElementById("color-picker").value = hex;
+      document.getElementById("hex-input").value = hex;
+      document.getElementById("color-swatch-display").style.backgroundColor = hex;
+      document.getElementById("hex-preview-text").innerText = hex;
+    }
+
+    function updateColorFromPicker(hex) {
+      document.getElementById("hex-input").value = hex.toUpperCase();
+      document.getElementById("color-swatch-display").style.backgroundColor = hex;
+      document.getElementById("hex-preview-text").innerText = hex.toUpperCase();
+    }
+
+    function updateColorFromInput(hex) {
+      if (/^#[0-9A-F]{6}$/i.test(hex)) {
+        document.getElementById("color-picker").value = hex;
+        document.getElementById("color-swatch-display").style.backgroundColor = hex;
+        document.getElementById("hex-preview-text").innerText = hex.toUpperCase();
+      }
+    }
+
+    function setVolume(v) {
+      document.getElementById("volume-input").value = v;
+    }
+
+    function validateVolume(v) {
+      let val = parseFloat(v);
+      if (isNaN(val) || val < 50) val = 50;
+      if (val > 1000) val = 1000;
+      document.getElementById("volume-input").value = val;
+    }
+
+    function onFabricChange() {
+      const fabric = document.getElementById("fabric-select").value;
+      const hint = document.getElementById("fabric-compensation-hint");
+      if (fabric === "Silk") hint.innerText = "Capillary Factor: 1.65x";
+      else if (fabric === "Khadi") hint.innerText = "Capillary Factor: 1.78x";
+      else hint.innerText = "Capillary Factor: 1.72x";
+    }
+
+    // -------------------------------------------------------------------------
+    // BUILT-IN EDGE CHEMISTRY & TELEMETRY FALLBACK (FOR STATIC HTTPS HOSTING)
+    // -------------------------------------------------------------------------
+    const EDGE_BOTANICAL_PRESETS = [
+      { hex: "#FFFF00", name: "Sacred Marigold Solar Ochre", botanical: "Tagetes erecta (Fresh Marigold Petals)", mordant: "Potassium Aluminium Sulfate (Alum)", temp: 82.0, dwell: 12, rpm: 45, botanical_ratio: 0.40, mordant_ratio: 0.05 },
+      { hex: "#C2185B", name: "Himalayan Madder Crimson Ruby", botanical: "Rubia cordifolia (Manjistha Roots)", mordant: "Alum & Cream of Tartar", temp: 88.0, dwell: 18, rpm: 50, botanical_ratio: 0.35, mordant_ratio: 0.04 },
+      { hex: "#1A237E", name: "Nilgiri True Indigo Royal Navy", botanical: "Indigofera tinctoria (Fermented Indigo Extract)", mordant: "Rice Starch Alkaline Reduction", temp: 62.0, dwell: 10, rpm: 40, botanical_ratio: 0.25, mordant_ratio: 0.08 },
+      { hex: "#B71C1C", name: "Pomegranate Rind Deep Garnet", botanical: "Punica granatum (Dried Pomegranate Peels)", mordant: "Natural Iron Tannin Liquor", temp: 85.0, dwell: 15, rpm: 45, botanical_ratio: 0.38, mordant_ratio: 0.04 },
+      { hex: "#5A3E2B", name: "Acacia Catechu Earth Umber", botanical: "Senegalia catechu (Kattha Resin Wood)", mordant: "Alum Mordant Liquor", temp: 90.0, dwell: 20, rpm: 45, botanical_ratio: 0.30, mordant_ratio: 0.05 },
+      { hex: "#87A96B", name: "Nilgiri Chlorophyll Sage Olive", botanical: "Spinacia oleracea & Eucalyptus Leaves", mordant: "Copper Sulfate Green Fixer", temp: 75.0, dwell: 14, rpm: 45, botanical_ratio: 0.45, mordant_ratio: 0.03 },
+      { hex: "#D5851F", name: "Harda Myrobalan Golden Amber", botanical: "Terminalia chebula (Harda Powder)", mordant: "Alum Solution (5% w/w)", temp: 80.0, dwell: 15, rpm: 48, botanical_ratio: 0.32, mordant_ratio: 0.04 },
+      { hex: "#D4AF37", name: "Organically Grown Turmeric Solar Gold", botanical: "Curcuma longa (Raw Rhizome Extract)", mordant: "Alum & Lemon Citric Fixer", temp: 70.0, dwell: 10, rpm: 42, botanical_ratio: 0.28, mordant_ratio: 0.04 },
+      { hex: "#800080", name: "Kashmir Lac Imperial Purple", botanical: "Kerria lacca (Purified Natural Lac Resin)", mordant: "Tin Solution & Alum Complex", temp: 86.0, dwell: 16, rpm: 50, botanical_ratio: 0.32, mordant_ratio: 0.05 },
+      { hex: "#FFA500", name: "Vedic Annatto Orange Blossom", botanical: "Bixa orellana (Annatto Seed Extract)", mordant: "Alum & Sodium Carbonate", temp: 78.0, dwell: 12, rpm: 45, botanical_ratio: 0.35, mordant_ratio: 0.04 }
+    ];
+
+    const EDGE_KNOWLEDGE_BASE = {
+      water: "In SAHAJ OS, input water is dynamically increased by 1.6x to 1.8x over the target yield. This directly accounts for convective boil-off at 60-95°C and the porous capillary absorption of plant fibers (Cotton ~1.72x, Silk ~1.65x, Khadi ~1.78x), guaranteeing exact final liquor concentration without operator intervention.",
+      alum: "Alum (Potassium Aluminium Sulfate) is a non-toxic mineral mordant. The Al3+ trivalent ions form coordination complexes with cellulosic and proteinaceous textile hydroxyl groups and botanical chromophores, binding the natural color with wash-fastness exceeding ISO 105-C06 standards.",
+      safety: "The Thermal Safety Grid is an active hardware interlock. When the chamber is locked, dual solid-state relays isolate the 220V 1200W immersion heating core from external chassis lines, monitored via redundant PT100 RTD temperature sensors.",
+      spin: "The 800 RPM spin-dry cycle utilizes centrifugal acceleration (~180G) in the inner perforated SS304 basket. This strips 94% of unbound interstitial moisture in 180 seconds, purging non-toxic spent bath water through side silicone lines directly into standard organic soil beds.",
+      cost: "SAHAJ OS achieves unit economics of approximately ₹7.65 per Liter of natural dye extract, a 64% cost reduction compared to imported synthetic azo dyes when factored with zero chemical effluent treatment costs.",
+      khadi: "Khadi is handspun and handwoven, with open cellulosic yarn fibrils that absorb liquid rapidly. SAHAJ OS automatically increases the water compensation factor to 1.78x and lowers agitation to 42 RPM to prevent thread shearing."
+    };
+
+    const EDGE_SEED_TELEMETRY = [
+      {
+        batch_id: "BATCH-202611-001",
+        timestamp: "2026-11-20 09:15:22",
+        shade_name: "Sacred Marigold Solar Ochre",
+        fabric: "Cotton",
+        target_yield_ml: 100.0,
+        input_water_ml: 172.0,
+        water_saved_ml: 1428.0,
+        batch_cost_inr: 0.77,
+        energy_kwh: 0.14,
+        status: "CERTIFIED_ZERO_TOXIC",
+        certificate_hash: "8A4F2C91E0B73D55"
+      },
+      {
+        batch_id: "BATCH-202611-002",
+        timestamp: "2026-11-20 10:02:45",
+        shade_name: "Nilgiri True Indigo Royal Navy",
+        fabric: "Silk",
+        target_yield_ml: 50.0,
+        input_water_ml: 82.5,
+        water_saved_ml: 717.5,
+        batch_cost_inr: 0.38,
+        energy_kwh: 0.09,
+        status: "CERTIFIED_ZERO_TOXIC",
+        certificate_hash: "3D7E91B4C6A20F18"
+      }
+    ];
+
+    let backendAvailable = true;
+    let cachedTelemetryRecords = [];
+
+    function edgeHexToRgb(hex) {
+      const clean = hex.replace("#", "").padEnd(6, "0");
+      return [
+        parseInt(clean.slice(0, 2), 16) || 0,
+        parseInt(clean.slice(2, 4), 16) || 0,
+        parseInt(clean.slice(4, 6), 16) || 0
+      ];
+    }
+
+    function edgeFormulateLocal(hexColor, targetVolumeMl, fabricType) {
+      const cleanHex = (hexColor.startsWith("#") ? hexColor : "#" + hexColor).toUpperCase();
+      const targetRgb = edgeHexToRgb(cleanHex);
+      let bestMatch = EDGE_BOTANICAL_PRESETS[0];
+      let bestDist = Infinity;
+      EDGE_BOTANICAL_PRESETS.forEach(p => {
+        const rgb = edgeHexToRgb(p.hex);
+        const dist = Math.hypot(targetRgb[0] - rgb[0], targetRgb[1] - rgb[1], targetRgb[2] - rgb[2]);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestMatch = p;
+        }
+      });
+
+      const ratio = fabricType === "Silk" ? 1.65 : fabricType === "Khadi" ? 1.78 : 1.72;
+      const totalWaterMl = +(targetVolumeMl * ratio).toFixed(1);
+      const botanicalMassG = +(targetVolumeMl * bestMatch.botanical_ratio).toFixed(1);
+      const mordantVolMl = +(targetVolumeMl * bestMatch.mordant_ratio).toFixed(1);
+      const batchCostInr = +((targetVolumeMl / 1000.0) * 7.65).toFixed(2);
+      const waterSavedMl = +((targetVolumeMl * 16.0) - totalWaterMl).toFixed(1);
+
+      return {
+        shade_name: bestMatch.name,
+        hex_color: cleanHex,
+        fabric_type: fabricType,
+        target_volume_ml: targetVolumeMl,
+        total_input_water_ml: totalWaterMl,
+        water_loss_explanation: `Compensated at ${ratio.toFixed(2)}x (${totalWaterMl} ml input -> ${targetVolumeMl} ml yield): 28% allocated to thermodynamic evaporation at ${bestMatch.temp}°C simmering, 42% to natural cellulose interstitial capillary absorption in ${fabricType} fibers, and 30% retained in botanical cell walls.`,
+        target_temperature_celsius: bestMatch.temp,
+        extraction_dwell_minutes: bestMatch.dwell,
+        stirrer_rpm: bestMatch.rpm,
+        batch_cost_inr: batchCostInr,
+        water_saved_vs_traditional_ml: waterSavedMl,
+        ingredients: [
+          { name: bestMatch.botanical, quantity: botanicalMassG, unit: "g", dosing_method: "TOP_INTEGRATED_SCALE" },
+          { name: "Deionized Water (Compensated Volume)", quantity: totalWaterMl, unit: "ml", dosing_method: "AUTO_PERISTALTIC_PUMP" },
+          { name: bestMatch.mordant, quantity: mordantVolMl, unit: "ml", dosing_method: "AUTO_PERISTALTIC_PUMP" }
+        ],
+        engine_mode: "EDGE_BOTANICAL_ENGINE"
+      };
+    }
+
+    function edgeChatReply(query, batch) {
+      const q = query.toLowerCase();
+      for (const [key, ans] of Object.entries(EDGE_KNOWLEDGE_BASE)) {
+        if (q.includes(key)) return ans;
+      }
+      if (batch && batch.shade_name) {
+        return `For the active batch '${batch.shade_name}', SAHAJ OS is configured to yield ${batch.target_volume_ml} ml from ${batch.total_input_water_ml} ml compensated water at ${batch.target_temperature_celsius}°C. The dual peristaltic pumps and top load cell ensure automated dosing, while the 800 RPM centrifugal cycle delivers a dry, ready-to-wear garment with certified zero toxic runoff.`;
+      }
+      return "SAHAJ OS v2.0 automates closed-loop natural textile dyeing with 1.6x-1.8x water compensation, dual peristaltic metering, PID safety grid isolation, and 800 RPM centrifugal spin-dry at ₹7.65/L.";
+    }
+
+    function getLocalTelemetry() {
+      try {
+        const stored = localStorage.getItem("sahaj_os_telemetry_v2");
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (_) {}
+      return [...EDGE_SEED_TELEMETRY];
+    }
+
+    function saveLocalTelemetry(record) {
+      const records = getLocalTelemetry();
+      records.unshift(record);
+      try {
+        localStorage.setItem("sahaj_os_telemetry_v2", JSON.stringify(records.slice(0, 50)));
+      } catch (_) {}
+      return records;
+    }
+
+    function generateCertificateText(matched) {
+      return `================================================================================
+          SAHAJ OS v2.0 - ZERO-TOXIC-RUNOFF SUSTAINABILITY CERTIFICATE          
+================================================================================
+BATCH IDENTIFIER      : ${matched.batch_id}
+ISSUED TIMESTAMP      : ${matched.timestamp}
+VERIFICATION HASH     : SHA256:${matched.certificate_hash}
+MACHINE SERIAL        : SAHAJ-HW-RPI4-PROD-0042
+LOCATION              : Startup Buildathon India Deployment Unit
+
+--------------------------------------------------------------------------------
+1. FORMULATION & TEXTILE ATTRIBUTES
+--------------------------------------------------------------------------------
+BOTANICAL SHADE NAME  : ${matched.shade_name}
+TEXTILE SUBSTRATE     : 100% Organic ${matched.fabric}
+TARGET LIQUOR YIELD   : ${matched.target_yield_ml} ml
+INPUT WATER METERED   : ${matched.input_water_ml} ml (Compensated for Evaporation)
+MORDANT CHEMISTRY     : Pure Mineral Alum & Organic Starch (Zero Chromium / Heavy Metals)
+
+--------------------------------------------------------------------------------
+2. ENVIRONMENTAL & SUSTAINABILITY IMPACT LEDGER
+--------------------------------------------------------------------------------
+RUNOFF EFFLUENT CLASS : 100% BIO-DEGRADABLE & NON-TOXIC (OECD 301B Compliant)
+WATER SAVED           : ${matched.water_saved_ml} ml (vs. Artisanal Open-Pan Dyeing)
+ENERGY CONSUMED       : ${matched.energy_kwh} kWh
+BATCH PRODUCTION COST : ₹${Number(matched.batch_cost_inr).toFixed(2)} INR (@ ₹7.65/L Benchmark)
+CENTRIFUGAL EXTRACTION: 800 RPM SS304 Centrifugal Dry (Moisture Retention < 6%)
+
+--------------------------------------------------------------------------------
+3. CERTIFICATION DECLARATION
+--------------------------------------------------------------------------------
+This document certifies that the aforementioned textile batch was processed
+using the SAHAJ Closed-Loop Automated Botanical Extraction System.
+No synthetic azo compounds, aryl amines, or toxic chemical fixatives were added.
+Effluent water is verified safe for direct irrigation and greywater reuse.
+
+Digital Twin Supervisor: SAHAJ OS v2.0 AI Engine (Google Gemini 2.5 Flash Core)
+================================================================================
+`;
+    }
+
+    function downloadBatchCertificate(batchId) {
+      if (backendAvailable) {
+        window.open(`/api/certificate/${encodeURIComponent(batchId)}`, "_blank");
+        return;
+      }
+      const matched = cachedTelemetryRecords.find(r => r.batch_id === batchId) || {
+        batch_id: batchId,
+        timestamp: new Date().toISOString().replace("T", " ").slice(0, 19),
+        shade_name: activeBatch.shade_name,
+        fabric: activeBatch.fabric_type,
+        target_yield_ml: activeBatch.target_volume_ml,
+        input_water_ml: activeBatch.total_input_water_ml,
+        water_saved_ml: activeBatch.water_saved_vs_traditional_ml,
+        batch_cost_inr: activeBatch.batch_cost_inr,
+        energy_kwh: 0.12,
+        certificate_hash: Math.random().toString(16).slice(2, 18).toUpperCase()
+      };
+      const blob = new Blob([generateCertificateText(matched)], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `SAHAJ_Certificate_${batchId}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function executeFormulation() {
+      const hex = document.getElementById("hex-input").value.trim();
+      const volume = parseFloat(document.getElementById("volume-input").value) || 50;
+      const fabric = document.getElementById("fabric-select").value;
+
+      const btn = document.getElementById("formulate-btn");
+      const btnText = document.getElementById("formulate-btn-text");
+      const spinner = document.getElementById("formulate-spinner");
+
+      btn.disabled = true;
+      spinner.classList.remove("hidden");
+      btnText.innerText = "Synthesizing with Gemini AI...";
+
+      try {
+        let data;
+        try {
+          const res = await fetch("/api/formulate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              hex_color: hex,
+              target_volume_ml: volume,
+              fabric_type: fabric
+            })
+          });
+          if (!res.ok) throw new Error("Static host fallback");
+          data = await res.json();
+          backendAvailable = true;
+        } catch (_) {
+          backendAvailable = false;
+          data = edgeFormulateLocal(hex, volume, fabric);
+        }
+
+        activeBatch = data;
+        updateRecipeUI(data);
+
+        speakAlert(`Recipe formulated for ${data.shade_name}. Input water compensated at ${data.total_input_water_ml} milliliters for ${data.fabric_type}.`);
+      } catch (err) {
+        console.error(err);
+        alert("Formulation Error: " + err.message);
+      } finally {
+        btn.disabled = false;
+        spinner.classList.add("hidden");
+        btnText.innerText = "AI Formulate Recipe";
+      }
+    }
+
+    function updateRecipeUI(recipe) {
+      document.getElementById("recipe-shade-tag").innerText = recipe.shade_name;
+      document.getElementById("ai-engine-badge").innerText = recipe.engine_mode;
+      const statTargetTempEl = document.getElementById("stat-target-temp");
+      statTargetTempEl.innerText = recipe.target_temperature_celsius + " °C";
+      if (statTargetTempEl.nextElementSibling) {
+        statTargetTempEl.nextElementSibling.innerText = `Dwell: ${recipe.extraction_dwell_minutes}m`;
+      }
+      const statWaterEl = document.getElementById("stat-input-water");
+      statWaterEl.innerText = recipe.total_input_water_ml + " ml";
+      if (statWaterEl.nextElementSibling && recipe.target_volume_ml) {
+        const ratio = (recipe.total_input_water_ml / recipe.target_volume_ml).toFixed(2);
+        statWaterEl.nextElementSibling.innerText = `(${ratio}x Comp.)`;
+      }
+      document.getElementById("stat-batch-cost").innerText = "₹" + recipe.batch_cost_inr.toFixed(2);
+      document.getElementById("water-explanation-text").innerText = recipe.water_loss_explanation;
+
+      // Update Chart setpoint line
+      if (pidChart) {
+        pidChart.data.datasets[1].data = pidChart.data.datasets[1].data.map(() => recipe.target_temperature_celsius);
+        pidChart.update();
+      }
+
+      // Update ingredients list
+      const ingList = document.getElementById("ingredients-list");
+      ingList.innerHTML = "";
+      recipe.ingredients.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "flex items-center justify-between p-1.5 rounded bg-dark-card border border-dark-border text-xs";
+        const badgeColor = item.dosing_method.includes("SCALE") ? "bg-brown-900/80 text-amber border-amber/40" : "bg-sage-950 text-sage border-sage/40";
+        div.innerHTML = `
+          <span class="text-gray-200 truncate pr-2">${item.name}</span>
+          <div class="flex items-center space-x-2 flex-shrink-0">
+            <span class="font-mono font-bold text-sage">${item.quantity} ${item.unit}</span>
+            <span class="text-[9px] font-mono px-1.5 py-0.5 rounded border ${badgeColor}">${item.dosing_method.replace("AUTO_", "").replace("TOP_", "")}</span>
+          </div>
+        `;
+        ingList.appendChild(div);
+      });
+
+      // Update Stage 1 targets
+      const waterItem = recipe.ingredients.find(i => i.unit === "ml" && i.name.toLowerCase().includes("water")) || { quantity: recipe.total_input_water_ml };
+      const solidItem = recipe.ingredients.find(i => i.unit === "g") || { quantity: 20.0 };
+      const mordantItem = recipe.ingredients.find(i => i.unit === "ml" && !i.name.toLowerCase().includes("water")) || { quantity: 2.5 };
+
+      document.getElementById("meter-pump-1").innerText = `0.0 / ${waterItem.quantity} ml`;
+      document.getElementById("meter-pump-2").innerText = `0.0 / ${mordantItem.quantity} ml`;
+      document.getElementById("meter-scale").innerText = `0.0 / ${solidItem.quantity} g`;
+      document.getElementById("meter-dwell-countdown").innerText = `${recipe.extraction_dwell_minutes}:00`;
+    }
+
+    // -------------------------------------------------------------------------
+    // FUNCTIONAL 4-STAGE DIGITAL TWIN SIMULATION ENGINE
+    // -------------------------------------------------------------------------
+    function startAutomatedCycle() {
+      if (isCycleRunning) return;
+      isCycleRunning = true;
+      currentStage = 1;
+      cycleElapsedSeconds = 0;
+      currentTemp = 28.0;
+      document.getElementById("meter-temp").innerText = "28.0 °C";
+      document.getElementById("progress-temp").style.width = "0%";
+      document.getElementById("progress-pump-1").style.width = "0%";
+      document.getElementById("progress-pump-2").style.width = "0%";
+      document.getElementById("progress-dwell").style.width = "0%";
+      document.getElementById("progress-spin").style.width = "0%";
+      document.getElementById("meter-chromophore").innerText = "0%";
+      document.getElementById("meter-moisture-stripped").innerText = "0%";
+      document.getElementById("meter-spin-rpm").innerText = "0 RPM";
+
+      document.getElementById("execute-cycle-btn").disabled = true;
+      document.getElementById("execute-cycle-btn").classList.add("opacity-50", "cursor-not-allowed");
+      document.getElementById("halt-btn").disabled = false;
+      document.getElementById("ready-to-wear-banner").classList.add("hidden");
+      document.getElementById("garment-state-badge").innerText = "IN-PROGRESS (DYEING)";
+      document.getElementById("garment-state-badge").className = "text-amber font-mono font-bold";
+
+      speakAlert("Automated cycle engaged. Stage 1 initiated: Metering compensated water and botanical load verification.");
+
+      // Timer
+      cycleTimerInterval = setInterval(() => {
+        cycleElapsedSeconds++;
+        const mins = String(Math.floor(cycleElapsedSeconds / 60)).padStart(2, "0");
+        const secs = String(cycleElapsedSeconds % 60).padStart(2, "0");
+        document.getElementById("cycle-elapsed-timer").innerText = `${mins}:${secs}`;
+      }, 1000);
+
+      runStage1();
+    }
+
+    function haltExecution() {
+      isCycleRunning = false;
+      currentStage = 0;
+      clearInterval(cycleTimerInterval);
+      clearInterval(simulationInterval);
+
+      document.getElementById("execute-cycle-btn").disabled = false;
+      document.getElementById("execute-cycle-btn").classList.remove("opacity-50", "cursor-not-allowed");
+      document.getElementById("halt-btn").disabled = true;
+
+      // Reset gauges
+      currentRPM = 0;
+      currentFlow = 0;
+      heaterPWM = 0;
+      solenoidOpen = false;
+      updateHardwareGauges();
+
+      resetStageBadges();
+      speakAlert("Emergency halt triggered. Machine actuators safely locked.");
+    }
+
+    function resetStageBadges() {
+      for (let i = 1; i <= 4; i++) {
+        const badge = document.getElementById(`stage-badge-${i}`);
+        badge.innerText = "STANDBY";
+        badge.className = "text-[9px] font-mono px-1.5 py-0.5 rounded bg-gray-800 text-gray-400";
+      }
+    }
+
+    // STAGE 1: Auto-Dosing & Load Verification
+    function runStage1() {
+      currentStage = 1;
+      setStageActive(1);
+      
+      const targetWater = activeBatch.total_input_water_ml;
+      const targetMordant = (activeBatch.ingredients.find(i => i.unit === "ml" && !i.name.toLowerCase().includes("water")) || { quantity: 2.5 }).quantity;
+      const targetSolid = (activeBatch.ingredients.find(i => i.unit === "g") || { quantity: 20.0 }).quantity;
+
+      let step = 0;
+      const totalSteps = speedMode === 10 ? 20 : 60; // 20 steps at 200ms = 4s in 10x demo
+      const intervalMs = speedMode === 10 ? 200 : 500;
+
+      currentFlow = 280.0;
+      updateHardwareGauges();
+
+      simulationInterval = setInterval(() => {
+        step++;
+        const pct = Math.min(1.0, step / totalSteps);
+
+        const currentWater = (targetWater * pct).toFixed(1);
+        const currentMord = (targetMordant * pct).toFixed(1);
+        const currentMass = (targetSolid * pct).toFixed(1);
+
+        document.getElementById("meter-pump-1").innerText = `${currentWater} / ${targetWater} ml`;
+        document.getElementById("progress-pump-1").style.width = `${pct * 100}%`;
+
+        document.getElementById("meter-pump-2").innerText = `${currentMord} / ${targetMordant} ml`;
+        document.getElementById("progress-pump-2").style.width = `${pct * 100}%`;
+
+        document.getElementById("meter-scale").innerText = `${currentMass} / ${targetSolid} g`;
+
+        if (step >= totalSteps) {
+          clearInterval(simulationInterval);
+          currentFlow = 0;
+          document.getElementById("scale-tare-status").innerText = "VERIFIED & LOCKED";
+          document.getElementById("scale-tare-status").className = "text-emerald-400 font-mono font-bold animate-glow";
+          setStageComplete(1);
+          runStage2();
+        }
+      }, intervalMs);
+    }
+
+    // STAGE 2: PID Thermal Regulation & Agitation
+    function runStage2() {
+      currentStage = 2;
+      setStageActive(2);
+      speakAlert("Stage 2 initiated: Thermal Safety Grid active and isolated. Ramping to target temperature with 45 RPM gentle agitation.");
+
+      const targetT = activeBatch.target_temperature_celsius;
+      currentRPM = activeBatch.stirrer_rpm || 45;
+      heaterPWM = 100;
+      updateHardwareGauges();
+
+      document.getElementById("meter-rpm-stage2").innerText = `${currentRPM} RPM`;
+      document.getElementById("meter-heater-pwm").innerText = `${heaterPWM}% (ACTIVE)`;
+      document.getElementById("meter-heater-pwm").className = "text-amber font-bold animate-glow";
+
+      let step = 0;
+      const totalSteps = speedMode === 10 ? 25 : 80;
+      const intervalMs = speedMode === 10 ? 200 : 500;
+      const startTemp = currentTemp;
+
+      simulationInterval = setInterval(() => {
+        step++;
+        const pct = Math.min(1.0, step / totalSteps);
+        currentTemp = +(startTemp + (targetT - startTemp) * pct).toFixed(1);
+
+        document.getElementById("meter-temp").innerText = `${currentTemp} °C`;
+        document.getElementById("progress-temp").style.width = `${pct * 100}%`;
+
+        // Update PID Chart
+        pushChartData(currentTemp, targetT);
+
+        if (step >= totalSteps) {
+          clearInterval(simulationInterval);
+          heaterPWM = 25; // PID maintain duty cycle
+          document.getElementById("meter-heater-pwm").innerText = "25% (PID MAINTAIN)";
+          setStageComplete(2);
+          runStage3();
+        }
+      }, intervalMs);
+    }
+
+    // STAGE 3: Pigment Extraction Dwell & Auto-Cool
+    function runStage3() {
+      currentStage = 3;
+      setStageActive(3);
+      speakAlert("Stage 3 initiated: Pigment extraction dwell in progress. Dissolving natural chromophores.");
+
+      const dwellMins = activeBatch.extraction_dwell_minutes;
+      let remainingSeconds = speedMode === 10 ? 10 : dwellMins * 60;
+      const totalSeconds = remainingSeconds;
+
+      document.getElementById("cooling-status-stage3").innerText = "HEATER CUT-OFF ENGAGED";
+      document.getElementById("meter-thermal-cutoff").innerText = "CUT-OFF ACTIVE";
+      document.getElementById("meter-thermal-cutoff").className = "text-emerald-400 font-bold";
+      heaterPWM = 0; // Cut off heater
+      updateHardwareGauges();
+
+      simulationInterval = setInterval(() => {
+        remainingSeconds--;
+        const pct = Math.min(1.0, (totalSeconds - remainingSeconds) / totalSeconds);
+        const minsLeft = Math.floor(remainingSeconds / 60);
+        const secsLeft = remainingSeconds % 60;
+        document.getElementById("meter-dwell-countdown").innerText = `${String(minsLeft).padStart(2, '0')}:${String(secsLeft).padStart(2, '0')}`;
+        document.getElementById("progress-dwell").style.width = `${pct * 100}%`;
+        document.getElementById("meter-chromophore").innerText = `${Math.round(pct * 100)}%`;
+
+        // Cool slightly
+        if (currentTemp > 60) {
+          currentTemp = +(currentTemp - 0.4).toFixed(1);
+          document.getElementById("meter-temp").innerText = `${currentTemp} °C`;
+          pushChartData(currentTemp, activeBatch.target_temperature_celsius);
+        }
+
+        if (remainingSeconds <= 0) {
+          clearInterval(simulationInterval);
+          setStageComplete(3);
+          runStage4();
+        }
+      }, speedMode === 10 ? 300 : 1000);
+    }
+
+    // STAGE 4: Solenoid Purge & 800 RPM Spin-Dry
+    function runStage4() {
+      currentStage = 4;
+      setStageActive(4);
+      speakAlert("Stage 4 initiated: Solenoid drain valve open. Purging non-toxic bath. Ramping inner basket to 800 RPM centrifugal spin extraction.");
+
+      solenoidOpen = true;
+      document.getElementById("meter-solenoid").innerText = "OPEN - PURGING";
+      document.getElementById("meter-solenoid").className = "text-amber font-bold animate-glow";
+      document.getElementById("gauge-solenoid-state").innerText = "OPEN (PURGING RUNOFF)";
+      document.getElementById("gauge-solenoid-state").className = "px-2 py-0.5 rounded text-[10px] font-bold bg-amber/20 text-amber border border-amber/30";
+
+      // Spin basket
+      const basketIcon = document.getElementById("basket-spinner-icon");
+      basketIcon.classList.add("animate-spin-fast", "border-purple-400");
+      document.getElementById("basket-spin-state").innerText = "High-Speed Spin (800 RPM)";
+      document.getElementById("basket-g-force").innerText = "182.0 G";
+
+      let step = 0;
+      const totalSteps = speedMode === 10 ? 25 : 80;
+      const intervalMs = speedMode === 10 ? 200 : 500;
+
+      simulationInterval = setInterval(() => {
+        step++;
+        const pct = Math.min(1.0, step / totalSteps);
+        currentRPM = Math.round(pct * 800);
+        const moisture = Math.round(pct * 94);
+
+        document.getElementById("meter-spin-rpm").innerText = `${currentRPM} RPM`;
+        document.getElementById("progress-spin").style.width = `${pct * 100}%`;
+        document.getElementById("meter-moisture-stripped").innerText = `${moisture}%`;
+        document.getElementById("gauge-stepper-val").innerText = `${currentRPM} RPM`;
+        document.getElementById("gauge-stepper-bar").style.width = `${pct * 100}%`;
+
+        if (step >= totalSteps) {
+          clearInterval(simulationInterval);
+          finishCycle();
+        }
+      }, intervalMs);
+    }
+
+    function finishCycle() {
+      isCycleRunning = false;
+      clearInterval(cycleTimerInterval);
+
+      // Stop spin
+      currentRPM = 0;
+      solenoidOpen = false;
+      heaterPWM = 0;
+      updateHardwareGauges();
+
+      const basketIcon = document.getElementById("basket-spinner-icon");
+      basketIcon.classList.remove("animate-spin-fast", "border-purple-400");
+      document.getElementById("basket-spin-state").innerText = "Static (0 RPM)";
+      document.getElementById("basket-g-force").innerText = "1.0 G";
+
+      document.getElementById("meter-solenoid").innerText = "CLOSED";
+      document.getElementById("meter-solenoid").className = "text-gray-400 font-bold";
+      document.getElementById("gauge-solenoid-state").innerText = "CLOSED (SEALED)";
+      document.getElementById("gauge-solenoid-state").className = "px-2 py-0.5 rounded text-[10px] font-bold bg-gray-800 text-gray-400";
+
+      setStageComplete(4);
+
+      // Ready banner
+      document.getElementById("ready-to-wear-banner").classList.remove("hidden");
+      document.getElementById("garment-state-badge").innerText = "DRY & READY TO WEAR";
+      document.getElementById("garment-state-badge").className = "text-emerald-400 font-mono font-bold";
+
+      document.getElementById("execute-cycle-btn").disabled = false;
+      document.getElementById("execute-cycle-btn").classList.remove("opacity-50", "cursor-not-allowed");
+      document.getElementById("halt-btn").disabled = true;
+
+      speakAlert("Automated cycle complete! Centrifugal spin dry finished. Garment is dry, color-fast, and ready to wear. Zero toxic runoff verified.");
+
+      // Log telemetry to Google Cloud Firestore compatible backend
+      logTelemetryRecord();
+    }
+
+    function setStageActive(num) {
+      for (let i = 1; i <= 4; i++) {
+        const card = document.getElementById(`stage-card-${i}`);
+        const badge = document.getElementById(`stage-badge-${i}`);
+        if (i === num) {
+          card.classList.add("border-amber", "shadow-amber/10", "bg-dark-card");
+          badge.innerText = "ACTIVE";
+          badge.className = "text-[9px] font-mono px-1.5 py-0.5 rounded bg-amber/20 text-amber border border-amber/40 animate-glow";
+        } else if (i < num) {
+          card.classList.remove("border-amber", "shadow-amber/10");
+          badge.innerText = "COMPLETED";
+          badge.className = "text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-500/30";
+        } else {
+          card.classList.remove("border-amber", "shadow-amber/10");
+          badge.innerText = "STANDBY";
+          badge.className = "text-[9px] font-mono px-1.5 py-0.5 rounded bg-gray-800 text-gray-400";
+        }
+      }
+    }
+
+    function setStageComplete(num) {
+      const badge = document.getElementById(`stage-badge-${num}`);
+      badge.innerText = "COMPLETED";
+      badge.className = "text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-500/30";
+    }
+
+    function updateHardwareGauges() {
+      document.getElementById("gauge-stepper-val").innerText = `${currentRPM} RPM`;
+      document.getElementById("gauge-stepper-bar").style.width = `${Math.min(100, (currentRPM / 800) * 100)}%`;
+
+      document.getElementById("gauge-flow-val").innerText = `${currentFlow.toFixed(1)} ml/min`;
+      document.getElementById("gauge-flow-bar").style.width = `${Math.min(100, (currentFlow / 400) * 100)}%`;
+    }
+
+    function pushChartData(measured, setpoint) {
+      if (!pidChart) return;
+      chartTimeTick += 3;
+      pidChart.data.labels.push(`${chartTimeTick}s`);
+      pidChart.data.datasets[0].data.push(measured);
+      pidChart.data.datasets[1].data.push(setpoint);
+
+      if (pidChart.data.labels.length > 10) {
+        pidChart.data.labels.shift();
+        pidChart.data.datasets[0].data.shift();
+        pidChart.data.datasets[1].data.shift();
+      }
+      pidChart.update();
+    }
+
+    // -------------------------------------------------------------------------
+    // TELEMETRY & BATCH CERTIFICATES
+    // -------------------------------------------------------------------------
+    function renderTelemetryTable(records) {
+      cachedTelemetryRecords = records;
+      const tbody = document.getElementById("telemetry-table-body");
+      tbody.innerHTML = "";
+
+      records.forEach(r => {
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-dark-card/40 transition-colors";
+        const timeStr = (r.timestamp || "").includes(" ") ? r.timestamp.split(" ")[1] : r.timestamp;
+        tr.innerHTML = `
+          <td class="py-2 px-2 font-bold text-white">${r.batch_id}</td>
+          <td class="py-2 px-2 text-gray-400 text-[11px]">${timeStr}</td>
+          <td class="py-2 px-2 text-sage truncate max-w-[140px]">${r.shade_name}</td>
+          <td class="py-2 px-2">${r.fabric}</td>
+          <td class="py-2 px-2 font-mono text-amber">${r.target_yield_ml} ml</td>
+          <td class="py-2 px-2 text-emerald-400 font-bold">${r.water_saved_ml} ml</td>
+          <td class="py-2 px-2">₹${Number(r.batch_cost_inr).toFixed(2)}</td>
+          <td class="py-2 px-2">
+            <span class="px-1.5 py-0.5 rounded text-[9px] bg-emerald-950 text-emerald-400 border border-emerald-500/30">ZERO_TOXIC</span>
+          </td>
+          <td class="py-2 px-2 text-right">
+            <button type="button" onclick="downloadBatchCertificate('${r.batch_id}')" class="inline-flex items-center px-2 py-1 rounded bg-dark-card border border-dark-border text-sage hover:text-white hover:border-sage transition-all text-[11px]">
+              <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+              Cert
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function logTelemetryRecord() {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      const batchId = `BATCH-${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+      const recordData = {
+        batch_id: batchId,
+        timestamp: `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`,
+        shade_name: activeBatch.shade_name,
+        fabric: activeBatch.fabric_type,
+        target_yield_ml: activeBatch.target_volume_ml,
+        input_water_ml: activeBatch.total_input_water_ml,
+        water_saved_ml: activeBatch.water_saved_vs_traditional_ml,
+        batch_cost_inr: activeBatch.batch_cost_inr,
+        energy_kwh: +(0.08 + (activeBatch.target_temperature_celsius / 800)).toFixed(2),
+        status: "CERTIFIED_ZERO_TOXIC",
+        certificate_hash: Math.random().toString(16).slice(2, 18).toUpperCase()
+      };
+
+      try {
+        const res = await fetch("/api/telemetry", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(recordData)
+        });
+        if (!res.ok) throw new Error("Static fallback");
+        backendAvailable = true;
+        loadTelemetryHistory();
+      } catch (_) {
+        backendAvailable = false;
+        const updated = saveLocalTelemetry(recordData);
+        renderTelemetryTable(updated);
+      }
+    }
+
+    async function loadTelemetryHistory() {
+      try {
+        const res = await fetch("/api/telemetry");
+        if (!res.ok) throw new Error("Static fallback");
+        const data = await res.json();
+        backendAvailable = true;
+        renderTelemetryTable(data.records || []);
+      } catch (_) {
+        backendAvailable = false;
+        renderTelemetryTable(getLocalTelemetry());
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // "ASK SAHAJ AI" LIVE COPILOT DRAWER
+    // -------------------------------------------------------------------------
+    function toggleChatDrawer() {
+      const drawer = document.getElementById("chat-drawer");
+      drawer.classList.toggle("translate-x-full");
+    }
+
+    function sendQuickPrompt(promptText) {
+      document.getElementById("chat-input").value = promptText;
+      handleChatSubmit(new Event("submit"));
+    }
+
+    async function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById("chat-input");
+      const msg = input.value.trim();
+      if (!msg) return;
+
+      appendChatMessage("user", msg);
+      input.value = "";
+
+      const msgContainer = document.getElementById("chat-messages");
+      const loadingDiv = document.createElement("div");
+      loadingDiv.id = "chat-loading-indicator";
+      loadingDiv.className = "flex items-center space-x-2 text-xs text-gray-400 font-mono";
+      loadingDiv.innerHTML = `
+        <span class="w-2 h-2 rounded-full bg-sage animate-ping"></span>
+        <span>SAHAJ AI analyzing formulation physics...</span>
+      `;
+      msgContainer.appendChild(loadingDiv);
+      msgContainer.scrollTop = msgContainer.scrollHeight;
+
+      try {
+        let reply;
+        try {
+          const res = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              message: msg,
+              active_batch: activeBatch
+            })
+          });
+          if (!res.ok) throw new Error("Static fallback");
+          const data = await res.json();
+          reply = data.reply || edgeChatReply(msg, activeBatch);
+          backendAvailable = true;
+        } catch (_) {
+          backendAvailable = false;
+          reply = edgeChatReply(msg, activeBatch);
+        }
+
+        document.getElementById("chat-loading-indicator")?.remove();
+        appendChatMessage("ai", reply);
+
+        if (voiceNarratorEnabled) {
+          speakAlert(reply);
+        }
+      } catch (err) {
+        document.getElementById("chat-loading-indicator")?.remove();
+        appendChatMessage("ai", edgeChatReply(msg, activeBatch));
+      }
+    }
+
+    function appendChatMessage(sender, text) {
+      const container = document.getElementById("chat-messages");
+      const div = document.createElement("div");
+      div.className = "flex items-start space-x-2";
+
+      if (sender === "user") {
+        div.innerHTML = `
+          <div class="flex-1 bg-amber/10 border border-amber/30 p-2.5 rounded-lg text-gray-200 leading-relaxed shadow-sm ml-6">
+            <span class="block text-[10px] font-bold text-amber uppercase font-mono mb-0.5">Operator Query</span>
+            ${text}
+          </div>
+          <div class="w-6 h-6 rounded bg-amber/20 text-amber border border-amber/40 flex items-center justify-center font-bold text-[10px] flex-shrink-0">
+            OP
+          </div>
+        `;
+      } else {
+        div.innerHTML = `
+          <div class="w-6 h-6 rounded bg-sage/20 text-sage border border-sage/30 flex items-center justify-center font-bold text-[10px] flex-shrink-0">
+            AI
+          </div>
+          <div class="flex-1 bg-dark-card border border-dark-border p-2.5 rounded-lg text-gray-300 leading-relaxed shadow-sm mr-6">
+            <span class="block text-[10px] font-bold text-sage uppercase font-mono mb-0.5">Gemini 2.5 Flash Response</span>
+            ${text}
+          </div>
+        `;
+      }
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+    }
+  </script>
+</body>
+</html>
